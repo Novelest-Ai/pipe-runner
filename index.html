@@ -1,15 +1,49 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pipe Runner</title></head><body><style>html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;font:600 18px/1.4 ui-rounded,"SF Pro Rounded",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}canvas{display:block}
-#hud{position:fixed;inset:16px 20px auto;display:flex;justify-content:space-between;font-size:30px;font-weight:800;text-shadow:0 2px 8px #0008;pointer-events:none;font-variant-numeric:tabular-nums}#hud span+span{font-size:18px;opacity:.85}
-#msg{position:fixed;inset:0;display:grid;place-content:center;text-align:center;gap:10px;padding:20px;background:#0006;cursor:pointer}#msg[hidden]{display:none}#msg h1{font-size:clamp(38px,8vw,76px);line-height:1;margin:0;letter-spacing:-.02em}#msg p{margin:0 auto;max-width:30em}#msg b{justify-self:center;margin-top:12px;background:#fff;color:#111;padding:12px 26px;border-radius:99px}</style>
-<div id="hud"><span id="score"></span><span id="side"></span></div><div id="msg"></div>
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pipe Runner</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Display;src:url('./assets/display.ttf');font-weight:400;font-display:swap}
+@font-face{font-family:Body;src:url('./assets/body.woff2');font-weight:100 900;font-display:swap}
+:root{--ink:#041c20;--accent:#ffdc65;--face:400 1em/1 Display,system-ui,sans-serif}
+html,body{margin:0;height:100%;overflow:hidden;touch-action:none;background:var(--ink);color:#fffefa;font:600 18px/1.4 Body,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+canvas{display:block}
+#hud{position:fixed;inset:max(16px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) auto max(18px,env(safe-area-inset-left));display:flex;align-items:flex-start;justify-content:space-between;pointer-events:none;font-variant-numeric:tabular-nums}
+#hud span{padding:9px 16px;background:color-mix(in srgb,var(--ink) 86%,transparent);box-shadow:0 3px 16px #07152d27,inset 0 0 0 1px #ffffff33;border-radius:14px}
+#hud #score{font:var(--face);font-size:clamp(29px,4.25vw,48px);min-width:1em;text-align:center;line-height:1.05}
+#score:before{content:'SCORE';display:block;color:var(--accent);font:800 10px Body;letter-spacing:.18em;margin-bottom:3px}
+#side{font:800 clamp(14px,2.2vw,21px) Body;color:var(--accent)}
+#side:empty, #msg[hidden],body:has(#msg:not([hidden])) #hud{display:none}
+#msg{position:fixed;inset:0;display:flex;flex-flow:column;align-items:flex-start;justify-content:center;gap:clamp(10px,2.7vh,24px);padding:0 7vw;cursor:pointer;background:linear-gradient(90deg,color-mix(in srgb,var(--ink) 96%,transparent),color-mix(in srgb,var(--ink) 78%,transparent) 24%,transparent 65%);text-shadow:0 2px 12px #05162a80}
+#msg:before{content:'Undersea express';color:var(--accent);text-transform:uppercase;letter-spacing:.24em;font:800 clamp(11px,1.25vw,16px) Body;border-top:3px solid;padding-top:9px}
+#msg h1{font:var(--face);font-size:clamp(54px,min(8.7vw,15vh),140px);max-width:5.6em;text-wrap:balance;letter-spacing:-.045em;line-height:.92;margin:0;text-shadow:0 .045em var(--ink),0 5px 30px #0003}
+#msg p{font-size:clamp(16px,1.6vw,22px);margin:0;max-width:min(31vw,17em);text-wrap:pretty}
+#msg b{display:inline-flex;align-items:center;gap:1.45em;color:var(--ink);background:var(--accent);padding:.74em 1.45em;border-radius:50px;font:850 clamp(17px,1.6vw,22px) Body;box-shadow:0 4px 0 color-mix(in srgb,var(--accent),black 30%),0 8px 24px #0003;text-shadow:none}
+#msg b:after{content:'';width:0;height:0;border-left:.6em solid;border-top:.38em solid transparent;border-bottom:.38em solid transparent}
+#msg b:hover{filter:brightness(1.1)}
+#msg h1{text-transform:uppercase;transform:skewX(-8deg);font-size:min(7.5vw,14vh);letter-spacing:-.02em} #msg b,#hud span{border-radius:2px;clip-path:polygon(0 0,100% 0,100% 75%,92% 100%,0 100%)}
+@media(max-aspect-ratio:1/1){#msg{text-align:center;align-items:center;justify-content:flex-start;padding:10vh 5vw max(8vh,env(safe-area-inset-bottom));background:linear-gradient(180deg,var(--ink),#07142c88 28%,transparent 48%,transparent 55%,#07142cc9 76%,var(--ink))}#msg h1{font-size:min(14vw,9vh);max-width:95%;line-height:1}#msg p{margin-top:auto;max-width:19em;font-size:clamp(15px,4.5vw,19px)}}
+@media(max-height:460px){#msg{padding:0 6vw;gap:8px;justify-content:center;background:#0517279c}#msg:before{display:none}#msg h1{font-size:min(10vw,15vh);max-width:none}#msg p{max-width:23em;margin:0;font-size:15px}#msg b{padding:.45em 1.25em}#hud{inset:8px 10px auto}#hud #score{font-size:24px}#hud span{padding:6px 12px}}
+@media(prefers-reduced-motion:no-preference){#msg h1{animation:arrive .46s ease-out}#msg b{transition:filter .2s} @keyframes arrive{from{opacity:.4;transform:translateY(7px)}}}
+</style></head><body>
+<div id="hud"><span id="score"></span><span id="side"></span></div>
+<div id="msg"><h1>Pipe Runner</h1><p>Use left and right or hold either side. Collect rings and slip through the gates.</p><b>Dive in</b></div>
+<script>
+// Keep the first gesture while local modules and fonts load.
+let firstInput = null;
+function remember(e) { if(e.type==='pointerdown'||/Space|Enter|Arrow|Key[WASD]/.test(e.code)) firstInput=e; }
+addEventListener('pointerdown',remember);addEventListener('keydown',remember);
+</script>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
 <script>
 window.Kit = (THREE, o) => {
   const $ = (i) => document.getElementById(i), keys = {}, ptr = { x: 0, y: 0, down: false };
-  const r = new THREE.WebGLRenderer({ antialias: true }); r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.shadowMap.enabled = !!o.shadows; r.shadowMap.type = THREE.PCFShadowMap; document.body.prepend(r.domElement);
+  const r = new THREE.WebGLRenderer({ antialias: true }); r.setPixelRatio(Math.min(devicePixelRatio, 1.6)); r.shadowMap.enabled = !!o.shadows; r.shadowMap.type = THREE.PCFShadowMap; document.body.prepend(r.domElement);
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(o.fov || 55, 1, 0.1, 600);
   const size = () => { r.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.fov = (o.fov || 55) * (cam.aspect < 1 ? 1.35 : 1); cam.updateProjectionMatrix(); }; addEventListener('resize', size); size();
-  let ac, on = false, over = 0, score = 0, best = +(localStorage.getItem('best') || 0);
+  let ac, on = false, over = -Infinity, score = 0, best = +(localStorage.getItem('best') || 0);
   const k = { scene, cam, r, keys, ptr, get on() { return on; },
     beep(f, d = 0.12, type = 'triangle', v = 0.12, to = f) { if (!ac) return; const g = ac.createGain(), s = ac.createOscillator(), t = ac.currentTime; s.type = type; s.frequency.setValueAtTime(f, t); s.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); s.connect(g).connect(ac.destination); s.start(); s.stop(t + d); },
     score(n) { score = n; $('score').textContent = n.toLocaleString('en-US'); }, side(t) { $('side').textContent = t; },
@@ -21,35 +55,199 @@ window.Kit = (THREE, o) => {
   const mv = (e) => { ptr.x = e.clientX / innerWidth * 2 - 1; ptr.y = 1 - e.clientY / innerHeight * 2; };
   addEventListener('pointermove', mv); addEventListener('pointerdown', (e) => { mv(e); ptr.down = true; ptr.touch = e.pointerType !== 'mouse'; if (!on) start(); else o.press?.(k, 'Tap'); }); addEventListener('pointerup', () => { ptr.down = false; });
   k.left = () => keys.ArrowLeft || keys.KeyA; k.right = () => keys.ArrowRight || keys.KeyD; k.up = () => keys.ArrowUp || keys.KeyW; k.down = () => keys.ArrowDown || keys.KeyS;
-  card(o.title, o.how, 'Play'); k.score(0); let last = performance.now();
-  k.run = () => r.setAnimationLoop((t) => { const dt = Math.min(0.04, Math.max(0, (t - last) / 1000)); last = t; o.frame(k, dt, t / 1000); r.render(scene, cam); });
+  card(o.title, "Use left and right or hold either side. Collect rings and slip through the gates.", "Dive in"); k.score(0); let last = performance.now();
+  k.run = () => { removeEventListener("keydown",remember); removeEventListener("pointerdown",remember); if (firstInput) { start(); firstInput=null; } r.setAnimationLoop((t) => { const dt = Math.min(0.04, Math.max(0, (t - last) / 1000)); last = t; o.frame(k, dt, t / 1000); r.render(scene, cam); k.quality?.(dt); }); };
   return k;
 };
 </script>
 
 <script type="module">
 import * as THREE from 'three';
+import {studio, V, TAU, clamp, reduce, tex, mat, surface, flat, part, box, oval, rod, bake, glow, sparks} from './studio.js';
 const R = 6, GAP = 26, N = 9;
 let ang = 0, va = 0, z = 0, v = 20, bonus = 0, gates = [], coins = [], nextZ = 0, tilt = 0, hue = 0;
-const k = Kit(THREE, { title: 'Pipe Runner', how: 'Left and right spin you around the pipe. Slip through the gaps, collect the rings.', fov: 78, start() { ang = va = z = bonus = 0; v = 26; for (const o of [...gates, ...coins]) scene.remove(o); gates = []; coins = []; nextZ = -70; k.side(''); }, frame });
-const { scene, cam } = k; const bg = new THREE.Color(), fogc = new THREE.Color(); scene.fog = new THREE.Fog(0, 20, 135);
-const amb = new THREE.HemisphereLight(0xffffff, 0x8899aa, 1.15), head = new THREE.PointLight(0xffffff, 34, 60, 1.3); scene.add(amb, head);
-// The pipe bends: every vertex shifts by the same curve, so collisions stay simple.
-const bend = { z: { value: 0 }, a: { value: new THREE.Vector2() } };
-const curved = (m) => { m.onBeforeCompile = (s) => { s.uniforms.uZ = bend.z; s.uniforms.uA = bend.a; s.vertexShader = 'uniform float uZ; uniform vec2 uA;\n' + s.vertexShader.replace('#include <project_vertex>', 'vec4 mvPosition=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\nmvPosition=instanceMatrix*mvPosition;\n#endif\nvec4 wp=modelMatrix*mvPosition; float dd=max(0.0,uZ-wp.z); wp.xy+=uA*dd*dd; mvPosition=viewMatrix*wp; gl_Position=projectionMatrix*mvPosition;'); }; return m; };
-const panel = curved(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .55, metalness: .1, flatShading: true, side: THREE.DoubleSide }));
-const SEG = 14, LEN = 6, ROWS = 26, tiles = new THREE.InstancedMesh(new THREE.BoxGeometry(2 * R * Math.tan(Math.PI / SEG) * .95, .3, LEN * .95), panel, SEG * ROWS); tiles.frustumCulled = false; scene.add(tiles);
-const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), p3 = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), ax = new THREE.Vector3(0, 0, 1), col = new THREE.Color();
-let row0 = null; const rnd = (n) => { const s = Math.sin(n * 127.1) * 43758.5; return s - Math.floor(s); };
-function pipe() { const r = Math.floor(-z / LEN); if (r === row0) return; row0 = r; for (let i = 0; i < ROWS; i++) for (let j = 0; j < SEG; j++) { const a = j / SEG * Math.PI * 2, id = i * SEG + j, n = (r + i - 1); q.setFromAxisAngle(ax, a); p3.set(Math.sin(a) * R, -Math.cos(a) * R, -(n * LEN)); m4.compose(p3, q, one); tiles.setMatrixAt(id, m4); const f = rnd(n * 31 + j); col.setHSL((hue + n * .004 + f * .035) % 1, .58, f > .93 ? .72 : .34 + f * .12); tiles.setColorAt(id, col); } tiles.instanceMatrix.needsUpdate = true; tiles.instanceColor.needsUpdate = true; }
-const gm = curved(new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xff3d5a, emissiveIntensity: .75, roughness: .4 })), cm = curved(new THREE.MeshStandardMaterial({ color: 0xffe066, emissive: 0xffb300, emissiveIntensity: 1.3 }));
-function gate(at) {
-  const level = Math.min(1, -at / 3500), open = Math.PI * (1.15 - level * .62), a = Math.random() * Math.PI * 2, g = new THREE.Group(), two = Math.random() < .3 + level * .3, span = (Math.PI * 2 - open) / (two ? 2 : 1), op = open / (two ? 2 : 1);
-  g.userData = { z: at, arcs: [], spin: Math.random() < level * .8 ? (Math.random() < .5 ? -1 : 1) * (.3 + level * .5) : 0, a: 0, passed: false };
-  for (let i = 0; i < (two ? 2 : 1); i++) { const s = a + i * (span + op), sh = new THREE.Shape(); sh.absarc(0, 0, R, s, s + span, false); sh.absarc(0, 0, 1.9, s + span, s, true); g.add(new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: .8, bevelEnabled: false, curveSegments: 20 }), gm)); g.userData.arcs.push([s, span]); }
-  g.position.z = at; scene.add(g); gates.push(g);
-  if (Math.random() < .75) { const mid = a + span + op / 2 + (Math.random() - .5) * op * .7; for (let i = 0; i < 4; i++) { const c = new THREE.Mesh(new THREE.TorusGeometry(.55, .16, 8, 18), cm), aa = mid + i * .16; c.position.set(Math.cos(aa) * (R - 1.4), Math.sin(aa) * (R - 1.4), at + 8 + i * 2.6); c.userData.a = aa; scene.add(c); coins.push(c); } }
+const k = Kit(THREE, { title: 'Pipe Runner', how: 'Left and right spin you around the pipe. Slip through the gaps, collect the rings.', fov: 78, start() { ang = va = z = bonus = 0; v = 26; for(const gate of gates)removeGate(gate);for(const coin of coins)scene.remove(coin); gates = []; coins = []; nextZ = -70; k.side(''); }, frame });
+
+const {scene,cam}=k;
+studio(k,0x6aa796,0x0c1925,.94);
+const bg=new THREE.Color(0x063e40);scene.background=bg;scene.fog=new THREE.FogExp2(0x08575b,.018);
+const amb=new THREE.HemisphereLight(0xa1d7d0,0x7186ad,.72),head=new THREE.PointLight(0xffd98a,32,34,1.64);
+const back=new THREE.PointLight(0x49d7e8,56,44,1.61),fill=new THREE.DirectionalLight(0x89badd,.42);fill.position.set(-3,6,-6);scene.add(amb,head,back,fill);
+// Use the original deformation for every surface, including pickups and particles.
+const bend={z:{value:0},a:{value:new THREE.Vector2()}},clock={value:0};
+function curved(m,custom=null,label='base'){
+  m.customProgramCacheKey=()=>label;
+  m.onBeforeCompile=s=>{
+    s.uniforms.uZ=bend.z;s.uniforms.uA=bend.a;
+    s.vertexShader='uniform float uZ;uniform vec2 uA;\n'+s.vertexShader.replace('#include <project_vertex>',`
+     vec4 mvPosition=vec4(transformed,1.);
+     #ifdef USE_INSTANCING
+      mvPosition=instanceMatrix*mvPosition;
+     #endif
+     vec4 wp=modelMatrix*mvPosition;
+     float dd=max(0.,uZ-wp.z);
+     wp.xy+=uA*dd*dd;
+     mvPosition=viewMatrix*wp;
+     gl_Position=projectionMatrix*mvPosition;`);
+    if(custom)custom(s);
+  };
+  return m;
 }
+const panel=curved(surface('panels',0xffffff,.67,{roughness:.68,metalness:.37,side:THREE.DoubleSide}),s=>{
+ s.uniforms.seep={value:tex('streak')};
+ s.fragmentShader='uniform sampler2D seep;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+    #include <map_fragment>
+    vec2 pc=(fract(vMapUv*2.)*1024.-16.)/992.;
+    float rim=1.-smoothstep(.012,.142,min(min(pc.x,1.-pc.x),min(pc.y,1.-pc.y)));
+    float grime=texture2D(seep,pc).r;
+    diffuseColor.rgb=diffuseColor.rgb*(.92-.6*rim)+vec3(.092,.102,.02)*(rim*.32+grime*.53);
+ `);
+ s.vertexShader='attribute float cell;\n'+s.vertexShader.replace('#include <uv_vertex>',`
+   #include <uv_vertex>
+   vec2 tile=vec2(mod(cell,2.),1.-floor(cell/2.));
+   vec2 sampleUV=.5*(tile+(16.+992.*uv)/1024.);
+   vMapUv=sampleUV;vNormalMapUv=sampleUV;vRoughnessMapUv=sampleUV;`);
+},'atlas');
+const SEG=14,LEN=6,ROWS=26;
+function instances(geometry,m,cap){
+  const stream=new THREE.InstancedMesh(geometry,m,cap);
+  stream.frustumCulled=false;stream.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(stream);return stream;
+}
+const brass=curved(surface('brass',0xffe2b7,.68,{metalness:.5,roughness:.54,emissive:0x321900,emissiveIntensity:.4})),joint=curved(mat(0x193631,{metalness:.42}));
+const width=2*R*Math.tan(Math.PI/SEG);
+const tiles=instances(new THREE.BoxGeometry(width,.30,LEN-.04),panel,SEG*ROWS);
+const cells=new THREE.InstancedBufferAttribute(new Float32Array(SEG*ROWS),1);tiles.geometry.setAttribute('cell',cells);
+const rails=instances(new THREE.BoxGeometry(.135,.175,LEN),brass,SEG*ROWS);
+const hoops=instances(new THREE.TorusGeometry(R-.15,.14,6,SEG*2),brass,ROWS);
+const ribs=instances(new THREE.TorusGeometry(R-.097,.123,5,SEG*2),joint,ROWS*2);
+const bolts=instances(new THREE.SphereGeometry(.129,6,4),brass,SEG*ROWS);
+const portGeo=new THREE.PlaneGeometry(2.27,2.27);portGeo.rotateX(-Math.PI/2);
+const ports=instances(portGeo,curved(flat(0xdbfcff,{map:tex('port'),alphaTest:.2,side:THREE.DoubleSide})),ROWS*2);
+const lightGeo=new THREE.PlaneGeometry(1.2,3.3);lightGeo.rotateX(-Math.PI/2);
+const leaks=instances(lightGeo,curved(flat(0x66ffff,{map:tex('streak'),blending:THREE.AdditiveBlending,transparent:true,opacity:.37,depthWrite:false})),ROWS*3);
+const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),p3=new V(),one=new V(1,1,1),ax=new V(0,0,1),col=new THREE.Color();
+let row0=null;
+const rnd=n=>{const s=Math.sin(n*127.1)*43758.5;return s-Math.floor(s)};
+const tints=[0x588978,0xc88e63,0x7ea8dc,0xc493b4];
+const haze=[0x06616b,0x422117,0x0d4c76,0x42184e];
+const targetColor=new THREE.Color();
+function pipe(){
+ const r=Math.floor(-z/LEN);
+ if(row0===r)return;
+ row0=r;let nports=0,wet=0;
+ for(let i=0;i<ROWS;i++){
+   const n=r+i-1,dist=-n*LEN,section=(Math.floor(Math.max(0,n)/48)%4);
+   hoops.setMatrixAt(i,m4.makeTranslation(0,0,dist+3));
+   for(let b=0;b<2;b++)ribs.setMatrixAt(i*2+b,m4.makeTranslation(0,0,dist+3+(b?.127:-.127)));
+   for(let j=0;j<SEG;j++){
+     const a=j*TAU/SEG,id=i*SEG+j,f=rnd(n*31+j);
+     q.setFromAxisAngle(ax,a);
+     const tile=section===3&&f<.44?2:section;
+     cells.setX(id,tile);
+     function place(mesh,index,theta,radius,zz){
+       p3.set(Math.sin(theta)*radius,-Math.cos(theta)*radius,zz);
+       q.setFromAxisAngle(ax,theta);mesh.setMatrixAt(index,m4.compose(p3,q,one));
+     }
+     place(tiles,id,a,R,dist);
+     col.set(tints[tile]).multiplyScalar(.49+f*.55);tiles.setColorAt(id,col);
+     place(rails,id,a+Math.PI/SEG,5.907,dist);
+     place(bolts,id,a+Math.PI/SEG,5.746,dist+3);
+     if((j===4||j===10||j===7)&&((n+j)%3===0))place(ports,nports++,a,5.79,dist+.23);
+     if(f>.87&&wet<ROWS*3)place(leaks,wet++,a,5.81,dist-.47);
+   }
+ }
+ ports.count=nports;leaks.count=wet;
+ for(const stream of [tiles,rails,hoops,ribs,bolts,ports,leaks])stream.instanceMatrix.needsUpdate=true;
+ cells.needsUpdate=true;tiles.instanceColor.needsUpdate=true;
+}
+// A segmented ribbon on the floor keeps the water aligned with the bent pipe.
+const riverGeo=new THREE.PlaneGeometry(4.32,150,14,100);riverGeo.rotateX(-Math.PI/2);
+const river=part(scene,riverGeo,curved(flat(0x389994,{side:THREE.DoubleSide,transparent:true,opacity:.92,depthWrite:false,map:tex('streak')}),s=>{
+  s.uniforms.clock=clock;
+  s.vertexShader='uniform float clock;varying vec2 waterUV;\n'+s.vertexShader.replace('#include <begin_vertex>',`
+    #include <begin_vertex>
+    waterUV=vec2(position.x,position.z+modelMatrix[3].z);
+    transformed.y+=sin(waterUV.y*3.+position.x*2.+clock*1.8)*.026;
+  `);
+  s.fragmentShader='uniform float clock;varying vec2 waterUV;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+    vec2 st=waterUV;float t=clock;
+    float curl=sin(st.y*1.35+t*2.+sin(st.x*4.+t))+.58*cos(st.y*7.9+st.x*6.-t);
+    float foam=texture2D(map,st*vec2(.4,.127)+vec2(curl*.043,t*.55)).r;
+    float bank=smoothstep(1.57,2.05,abs(st.x)+curl*.064);
+    float detail=sin(st.y*33.+st.x*13.+t*6.+6.*curl)*.5+.5;
+    float spray=texture2D(map,st*vec2(.68,1.08)+vec2(.22*t,.29*t)).r;
+    curl+=.46*(detail-.5)+.25*spray;
+    float stripe=pow(max(0.,cos(st.y*1.0472+.31*curl)),19.);
+    
+    diffuseColor.rgb=vec3(.002,.036,.028)+vec3(.009,.044,.039)*(.5+curl*.28)+vec3(.29,.39,.41)*foam;
+    diffuseColor.rgb+=vec3(.68,.95,.92)*(bank*(.036+foam*1.8+.71*spray+.086*detail)+exp(-abs(st.x+curl*.19)*3.9)*pow(max(0.,.5+.28*curl),6.)*.87);
+    diffuseColor.rgb+=vec3(.89,.56,.24)*stripe*(.04+foam+.16*detail)+vec3(.35,.6,.53)*spray*.29;diffuseColor.a=1.-smoothstep(1.98,2.16,abs(st.x));
+  `);
+},'water'),0,-5.418,0);river.frustumCulled=false;
+const gateSkin=curved(surface('hazard',0xffdc89,0,{roughness:.48,metalness:.17,emissive:0x3c0f04,emissiveIntensity:.43}));
+const hot=curved(flat(0xff8c20,{toneMapped:false}));
+const border=curved(flat(0xff681b,{transparent:true,opacity:.27,blending:THREE.AdditiveBlending,depthWrite:false}));
+const gold=curved(mat(0xffb927,{metalness:.72,roughness:.25,emissive:0xf7800c,emissiveIntensity:.42}));
+const shine=curved(flat(0xffec7c,{toneMapped:false})),halo=curved(flat(0xffa91e,{transparent:true,opacity:.13,blending:THREE.AdditiveBlending,depthWrite:false}));
+const hoopGeo=new THREE.TorusGeometry(.55,.16,9,28),bandGeo=new THREE.TorusGeometry(.55,.039,5,25),glowGeo=new THREE.TorusGeometry(.55,.235,6,24);
+const tailGeo=new THREE.CylinderGeometry(.074,.004,1.68,6);tailGeo.rotateX(-Math.PI/2);
+const tailMat=curved(flat(0xffb210,{blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,opacity:.44}));
+const point=new V();
+const fx=sparks(scene,116,curved(flat(0xffffff)));
+function segment(group,s,span){
+ const sector=new THREE.Shape();sector.absarc(0,0,R,s,s+span,false);sector.absarc(0,0,1.9,s+span,s,true);
+ const geometry=new THREE.ExtrudeGeometry(sector,{depth:.8,bevelEnabled:false,curveSegments:22});
+ const uv=geometry.attributes.uv;
+ for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*.16,uv.getY(i)*.16);
+ const plate=part(group,geometry,gateSkin);plate.frustumCulled=false;
+ const braces=new THREE.Group();
+ for(let r of [2.16,5.62]){
+   const tube=new THREE.TorusGeometry(r,.155,6,44,span);
+   const rim=part(braces,tube,brass,0,0,.78);rim.rotation.z=s;
+   const line=part(braces,new THREE.TorusGeometry(r-.166,.086,5,40,span),hot,0,0,.79);line.rotation.z=s;
+   for(let j=0;j<=Math.floor(span*3);j++){
+     const a=s+span*(j+.5)/(Math.floor(span*3)+1);
+     rod(braces,joint,[r*Math.cos(a),r*Math.sin(a),.86],[r*Math.cos(a),r*Math.sin(a),1.025],.108);
+   }
+ }
+ for(let end of [0,1]){
+   const a=s+span*end+(end?-.038:.038),x=Math.cos(a),y=Math.sin(a);
+   rod(braces,joint,[x*2,y*2,.88],[x*5.73,y*5.73,.88],.137);
+   rod(braces,hot,[x*2,y*2,1.011],[x*5.73,y*5.73,1.011],.104);
+   rod(braces,border,[x*2,y*2,.99],[x*5.73,y*5.73,.99],.216);
+ }
+ bake(braces);for(let c of braces.children)c.frustumCulled=false;
+ group.add(braces);
+}
+function removeGate(g){
+ scene.remove(g);g.traverse(c=>{if(c.isMesh)c.geometry.dispose()});
+}
+function gate(at){
+ const level = Math.min(1, -at / 3500), open = Math.PI * (1.15 - level * .62), a = Math.random() * Math.PI * 2, g = new THREE.Group(), two = Math.random() < .3 + level * .3, span = (Math.PI * 2 - open) / (two ? 2 : 1), op = open / (two ? 2 : 1);
+  g.userData = { z: at, arcs: [], spin: Math.random() < level * .8 ? (Math.random() < .5 ? -1 : 1) * (.3 + level * .5) : 0, a: 0, passed: false };
+
+ for(let i=0;i<(two?2:1);i++){
+  const s=a+i*(span+op);segment(g,s,span);g.userData.arcs.push([s,span]);
+ }
+ g.position.z=at;scene.add(g);gates.push(g);
+ if(Math.random()<.75){
+  const mid=a+span+op/2+(Math.random()-.5)*op*.7;
+  for(let i=0;i<4;i++){
+   const c=new THREE.Group(),aa=mid+i*.16;
+   c.position.set(Math.cos(aa)*(R-1.4),Math.sin(aa)*(R-1.4),at+8+i*2.6);
+   c.userData.a=aa;
+   const ring=new THREE.Group();c.add(ring);
+   part(ring,hoopGeo,gold);part(ring,bandGeo,shine,0,0,.143);part(ring,glowGeo,halo);
+   ring.children.forEach(m=>m.frustumCulled=false);
+   for(let d of [-1,1]){
+    const trail=part(c,tailGeo,tailMat,0,.505*d,-.94);
+    trail.frustumCulled=false;
+   }
+   scene.add(c);coins.push(c);
+  }
+ }
+}
+const spray=instances(new THREE.BoxGeometry(.016,.018,1.3),curved(flat(0xb7ffff,{transparent:true,opacity:.29,blending:THREE.AdditiveBlending,depthWrite:false})),66);
 const wrap = (a) => ((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
 nextZ = -40;
 function frame(k, dt, t) {
@@ -58,12 +256,30 @@ function frame(k, dt, t) {
   while (nextZ > z - 150) { gate(nextZ); nextZ -= GAP + v * .32; }
   // You stand on the wall: angle 0 is the floor.
   const a = ang - Math.PI / 2, px = Math.cos(a) * (R - 1.7), py = Math.sin(a) * (R - 1.7);
-  gates = gates.filter((g) => { const u = g.userData; u.a += u.spin * dt; g.rotation.z = u.a; if (k.on && !u.passed && z < u.z + .8) { u.passed = true; const hit = u.arcs.some(([st, sp]) => wrap(a - u.a - st + .1) < sp + .2 && wrap(a - u.a - st) < sp - .06); if (hit) k.end('Flattened'); else k.beep(200 + v * 4, .07, 'square', .05); } if (u.z > z + 12) { scene.remove(g); g.children.forEach((c) => c.geometry.dispose()); return false; } return true; });
-  coins = coins.filter((c) => { c.rotation.y = t * 3; if (k.on && Math.abs(c.position.z - z) < 1.6 + v * dt) { const d = Math.abs(wrap(a - c.userData.a + Math.PI) - Math.PI); if (d < .3) { bonus += 25; k.beep(880, .12, 'triangle', .12, 1320); scene.remove(c); return false; } } if (c.position.z > z + 8) { scene.remove(c); c.geometry.dispose(); return false; } return true; });
+  gates = gates.filter((g) => { const u = g.userData;
+    // In the attract view a door can pass directly through the lens. Hide only that idle door.
+    g.visible = k.on || z - u.z > 3.6;
+    u.a += u.spin * dt; g.rotation.z = u.a; if (k.on && !u.passed && z < u.z + .8) { u.passed = true; const hit = u.arcs.some(([st, sp]) => wrap(a - u.a - st + .1) < sp + .2 && wrap(a - u.a - st) < sp - .06); if(hit){fx.emit(point.set(px,py,z-4.5),0xff5426,31,.121,7,.48);k.end('Flattened')}else {
+    const close=u.arcs.some(([st,sp])=>Math.min(wrap(st+u.a-a),wrap(a-u.a-st-sp))<.245);
+    if(close)fx.emit(point.set(px,py,z-5),0xff8d28,10,.07,4,.38);
+    k.beep(200 + v * 4, .07, 'square', .05); } } if (u.z > z + 12) { removeGate(g); return false; } return true; });
+  coins = coins.filter((c) => { c.children[0].rotation.y = t * 3; if (k.on && Math.abs(c.position.z - z) < 1.6 + v * dt) { const d = Math.abs(wrap(a - c.userData.a + Math.PI) - Math.PI); if (d < .3) { bonus += 25;fx.emit(point.set(c.position.x,c.position.y,z-5),0xffcd38,15,.087,5,.52); k.beep(880, .12, 'triangle', .12, 1320); scene.remove(c); return false; } } if (c.position.z > z + 8) { scene.remove(c);  return false; } return true; });
   if (k.on) { k.score(Math.floor(-z / 4) + bonus); k.side(`${Math.round(v * 5)} km/h`); }
   bend.z.value = z; bend.a.value.set(Math.sin(z * .004) * .0011, Math.cos(z * .0031) * .0009); pipe();
-  bg.setHSL((hue + .02) % 1, .6, .07); scene.background = bg; scene.fog.color.copy(bg); head.position.set(px * .5, py * .5, z - 16);
+
+  const section=Math.floor(Math.max(0,-z)/288)%4;
+  bg.lerp(targetColor.set(haze[section]),Math.min(1,dt*2));scene.fog.color.copy(bg);
+  head.position.set(px*.45,py*.45,z-7.5);back.position.set(-px*.42,-py*.42,z-34);
+  clock.value=t;river.position.z=z-70;
+  const rush=clamp((v-18)/50,0,1);
+  spray.count=reduce.matches?0:Math.floor(6+60*rush);
+  for(let i=0;i<spray.count;i++){
+   const angle=a+Math.sin(i*86.3)*1.14,depth=(i*.461+t*v*.94)%14;
+   m4.makeScale(1,1,.3+rush);m4.setPosition(Math.cos(angle)*5.54,Math.sin(angle)*5.54,z-14+depth);spray.setMatrixAt(i,m4);
+  }
+  spray.instanceMatrix.needsUpdate=true;fx.move(dt,1);
   tilt += (va * .06 - tilt) * Math.min(1, dt * 8); cam.position.set(px, py, z); cam.up.set(-Math.cos(a + tilt), -Math.sin(a + tilt), 0); cam.lookAt(px * .55, py * .55, z - 14); const f = 78 + (v - 26) * .32; if (Math.abs(cam.fov - f) > .3 && cam.aspect >= 1) { cam.fov = f; cam.updateProjectionMatrix(); }
 }
 k.run();
+
 </script></body></html>
